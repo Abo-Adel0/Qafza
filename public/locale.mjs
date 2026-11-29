@@ -1,5 +1,8 @@
 export const languages={ar:'العربية',en:'English',fr:'Français',zh:'简体中文',es:'Español',de:'Deutsch'};
 const rows=`
+solo|لاعب واحد|Single player|Un joueur|单人|Un jugador|Ein Spieler
+strike|ضرب / استخدام الأداة|Strike / use item|Frapper / utiliser un objet|攻击 / 使用道具|Golpear / usar objeto|Schlagen / Item nutzen
+touchRope|على الحبل، دوس مطوّل على ↑ عشان تتسلق، أو دوس نقرة سريعة عشان تنط منه.|On the rope, hold ↑ to climb or tap it to jump off.|Sur la corde, maintenez ↑ pour monter ou touchez pour lâcher.|在绳上长按 ↑ 攀爬，轻点跳离。|En la cuerda, mantén ↑ para subir o toca para saltar.|Am Seil ↑ zum Klettern halten oder zum Abspringen antippen.
 difficulty|مستوى الكمبيوتر|CPU difficulty|Difficulté|电脑难度|Dificultad|Schwierigkeit
 easy|سهل|Easy|Facile|简单|Fácil|Leicht
 normal|عادي|Normal|Normal|普通|Normal|Normal

@@ -9,6 +9,7 @@ export function loadArt(files,prefix=""){
 }
 const noise=n=>{const v=Math.sin(n*127.1+47.3)*43758.5;return v-Math.floor(v);};
 export function renderer(canvas){
+  const coarsePointer=matchMedia('(pointer:coarse)');
   const g=canvas.getContext('2d',{alpha:false});
   const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
   function line(points,color,width=1){
@@ -200,7 +201,7 @@ export function renderer(canvas){
       if(cp<cam-25||cp>cam+width+25)continue;
       rect(cp,263,2,80,'#8da2a3');poly([[cp+2,263],[cp+25,265],[cp+19,276],[cp+2,275]],'#65dac0');
     }
-    for(const b of w.springs){
+    for(const b of w.springs){if(b.x+55<cam||b.x-55>cam+width)continue;
       rect(b.x-2,b.y-3,b.w+4,4,'#152838');
       for(let k=3;k<b.w-4;k+=9)line([[b.x+k,b.y-2],[b.x+k+5,b.y-6],[b.x+k,b.y-9]],'#ffb44d',2);
       rect(b.x-2,b.y-10,b.w+4,4,'#ffd97c');
@@ -227,7 +228,7 @@ export function renderer(canvas){
         }
       }
     }
-    for(const h of w.hazards){
+    for(const h of w.hazards){if(h.x+55<cam||h.x-55>cam+width)continue;
       if(h.x<cam-25||h.x>cam+width+25)continue;
       const beat=(s.tick+h.phase)%210,live=beat<47;
       if(h.kind==='manhole'){
@@ -274,7 +275,7 @@ export function renderer(canvas){
   }
   return (w,s,ids,menu=false)=>{
     const W=canvas.clientWidth,H=canvas.clientHeight;
-    const d=Math.min(Math.max(devicePixelRatio||1,1),2,Math.max(1920/W,1080/H));
+    const d=Math.min(Math.max(devicePixelRatio||1,1),coarsePointer.matches?1.25:2,Math.max(1920/W,1080/H));
     if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);}
     g.setTransform(d,0,0,d,0,0);rect(0,0,W,H,'#29364c');
     const active=s.players.filter(p=>!p.out),mine=active.filter(p=>ids.includes(p.id));

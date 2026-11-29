@@ -33,6 +33,17 @@ test('Four online clients plus a spectator share a race and a result',{timeout:1
  await until(s=>s.phase==='race');
  assert.equal((await fetch(base+'/assets/maps/street.jpg')).headers.get('content-type'),'image/jpeg');
  await post('/pause',{...host,pause:true});
+ assert.equal((await post('/resume',{room,token:'invalid'})).status,400);
+ const returned=await post('/resume',host);
+ assert.deepEqual(returned,host);
+ const connection=new AbortController();
+ const reconnected=await fetch(base+'/events?room='+room+'&token='+returned.token,{signal:connection.signal});
+ const first=(await reconnected.body.getReader().read()).value;
+ const snapshot=JSON.parse(new TextDecoder().decode(first).split('\n\n')[0].slice(6));
+ assert.equal(snapshot.phase,'paused');
+ assert.equal(snapshot.players.length,4);
+ assert.equal(snapshot.game.players[0].id,host.id);
+ connection.abort();
  const paused=await until(s=>s.phase==='paused');const still=await until(s=>s.phase==='paused');
  assert.equal(paused.game.tick,still.game.tick);
  await post('/pause',{...host,pause:false});await until(s=>s.phase==='race');

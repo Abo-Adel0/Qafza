@@ -119,6 +119,13 @@ export function step(s,w,inputs={}){
     if(p.stun>0){p.stun--;input={};p.vx=0;}
     if(p.shield>0)p.shield--;
     if(p.boost>0)p.boost--;
+    if(input.item&&!p.item&&s.tick>=(p.nextStrike||0)){
+      p.nextStrike=s.tick+30;
+      const dir=input.right?1:input.left?-1:p.face;
+      const rival=s.players.find(q=>q.id!==p.id&&!q.out&&!q.shield&&
+        Math.abs(q.y-p.y)<30&&(q.x-p.x)*dir>=-3&&(q.x-p.x)*dir<=40);
+      if(rival){rival.stun=24;rival.shield=60;rival.rope=-1;rival.vx=0;emit(s,rival,'hit');}
+    }
     if(input.item&&p.item){
       if(p.item==='turbo')p.boost=115;
       if(p.item==='shoe')s.shots.push({x:p.x+13,y:p.y-12,v:8.5,owner:p.id,ttl:55});

@@ -7,7 +7,7 @@ const rooms=new Map(), port=Number(process.env.PORT||3000);
 const root=new URL('./public/',import.meta.url);
 const key=n=>randomBytes(n).toString('hex');
 function reply(res,status,data){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data));}
-function state(r){return {code:r.code,phase:r.phase,time:r.time,level:r.level,players:[...r.members.values()].filter(m=>m.id!==null).map(m=>({id:m.id,ready:m.ready})),game:r.game};}
+function state(r){return {code:r.code,phase:r.phase,time:r.time,level:r.level,players:[...r.members.values()].filter(m=>m.id!==null).map(m=>({id:m.id,ready:m.ready})),game:r.game?{...r.game,players:r.game.players.map(({visited,...p})=>p)}:null};}
 function leave(r,m){r.members.delete(m.token);m.stream?.end();if(m.id!==null&&r.game){const p=r.game.players.find(p=>p.id===m.id);if(p)p.out=true;}}
 http.createServer(async(req,res)=>{
   try{
@@ -49,6 +49,10 @@ http.createServer(async(req,res)=>{
       r.members.set(m.token,m);return reply(res,200,{room:r.code,token:m.token,id:m.id,map:r.world.map,seed:r.world.seed});
     }
     const m=r?.members.get(d.token);if(!m)throw Error('الاتصال بالغرفة انتهى');
+    if(u.pathname==='/resume'){
+      m.last=Date.now();m.input={};
+      return reply(res,200,{room:r.code,token:m.token,id:m.id,map:r.world.map,seed:r.world.seed});
+    }
     if(u.pathname==='/ready'&&m.id!==null)m.ready=true;
     if(u.pathname==='/pause'&&m.id!==null&&['race','paused'].includes(r.phase)){
       r.phase=d.pause?'paused':'race';for(const member of r.members.values())member.input={};
@@ -73,7 +77,7 @@ let tick=0;
 setInterval(()=>{
   tick++;
   for(const [code,r] of rooms){
-    for(const m of r.members.values())if(!m.stream&&Date.now()-m.last>25000)leave(r,m);
+    for(const m of r.members.values())if(!m.stream&&Date.now()-m.last>120000)leave(r,m);
     const players=[...r.members.values()].filter(m=>m.id!==null);
     if(!players.length){for(const m of r.members.values())m.stream?.end();rooms.delete(code);continue;}
     if(r.phase==='lobby'&&players.length>=2&&players.every(m=>m.ready)){
