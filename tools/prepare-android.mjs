@@ -1,0 +1,13 @@
+import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+const origin=new URL(process.argv[2]);
+if(origin.protocol!=='https:'||origin.pathname!=='/'||origin.username||origin.password||origin.search||origin.hash)throw Error('Enter the HTTPS root address of your hosted game.');
+execFileSync(process.execPath,['tools/build-offline.mjs']);
+let page=await readFile('PLAY-OFFLINE.html','utf8');
+page=page.replace("const standalone=location.protocol==='file:';","const standalone=true;");
+await mkdir('mobile-www/public',{recursive:true});
+await cp('public/assets','mobile-www/public/assets',{recursive:true});
+await writeFile('mobile-www/local.html',page);
+await writeFile('mobile-www/index.html',`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>قفزة</title><style>*{box-sizing:border-box}body{margin:0;background:#132a37;color:#ffeed2;font:600 19px system-ui;display:grid;min-height:100vh;place-items:center;text-align:center}main{width:min(90%,380px)}h1{font-size:52px;margin:0}a{display:block;border-radius:12px;background:#91e5c8;color:#172b36;text-decoration:none;margin:12px;padding:16px}a+a{background:#31485a;color:white}</style></head><body><main><h1>قفزة</h1><p>Nexoara Team</p><a href="${origin.origin}/">اللعب أونلاين</a><a href="local.html">اللعب بدون إنترنت</a></main></body></html>`);
+await writeFile('capacitor.config.json',JSON.stringify({appId:'com.nexoara.qafza',appName:'Qafza',webDir:'mobile-www',server:{allowNavigation:[origin.hostname]}},null,2));
+console.log('Android assets ready for '+origin.origin);

@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: qafza-rooms
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.mjs
+    healthCheckPath: /

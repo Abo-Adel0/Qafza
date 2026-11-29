@@ -1,0 +1,10 @@
+import {cp,mkdir,writeFile,readdir} from 'node:fs/promises';
+const origin=new URL(process.env.QAFZA_SERVER_URL||'');
+if(origin.protocol!=='https:'||origin.username||origin.password||origin.href!==origin.origin+'/')throw Error('QAFZA_SERVER_URL must be the HTTPS root of the live Node game server');
+await mkdir('dist',{recursive:true});await cp('public','dist',{recursive:true});
+const manifest=[];
+for(const dir of ['characters','sounds'])for(const name of await readdir('public/assets/'+dir))if(/\.(png|wav)$/.test(name))manifest.push('assets/'+dir+'/'+name);
+await writeFile('dist/assets.json',JSON.stringify(manifest));
+const {readFile}=await import('node:fs/promises');
+const html=await readFile('dist/index.html','utf8');
+await writeFile('dist/index.html',html.replace('<script type="module"', '<meta name="qafza-online" content="'+origin.origin+'"><script type="module"'));
